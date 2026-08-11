@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tech RV - Text to Voice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+  textarea { width: 100%; height: 120px; padding: 10px; font-size: 16px; box-sizing: border-box; }
+  select, button { width: 100%; padding: 12px; margin-top: 10px; font-size: 16px; box-sizing: border-box; }
+  button { background: #111; color: #fff; border: none; cursor: pointer; }
+  audio { width: 100%; margin-top: 15px; }
+</style>
+</head>
+<body>
+  <h2>Text to Voice</h2>
+  <textarea id="text" placeholder="Type text here..."></textarea>
+  <select id="voice">
+    <option value="en-US-AriaNeural">English - Aria (Female)</option>
+    <option value="en-US-GuyNeural">English - Guy (Male)</option>
+    <option value="ta-IN-PallaviNeural">Tamil - Pallavi (Female)</option>
+    <option value="ta-IN-ValluvarNeural">Tamil - Valluvar (Male)</option>
+    <option value="hi-IN-SwaraNeural">Hindi - Swara (Female)</option>
+    <option value="hi-IN-MadhurNeural">Hindi - Madhur (Male)</option>
+  </select>
+  <button id="generate">Generate Voice</button>
+  <audio id="player" controls style="display:none;"></audio>
+  <script>
+    const generateBtn = document.getElementById('generate');
+    const player = document.getElementById('player');
+    generateBtn.addEventListener('click', async () => {
+      const text = document.getElementById('text').value;
+      const voice = document.getElementById('voice').value;
+      if (!text.trim()) return alert('Please enter some text');
+      generateBtn.textContent = 'Generating...';
+      generateBtn.disabled = true;
+      try {
+        const res = await fetch('/api/tts/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          player.src = `data:audio/mpeg;base64,${data.audio}`;
+          player.style.display = 'block';
+          player.play();
+        } else {
+          alert(data.error || 'Something went wrong');
+        }
+      } catch (err) {
+        alert('Request failed');
+      } finally {
+        generateBtn.textContent = 'Generate Voice';
+        generateBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
